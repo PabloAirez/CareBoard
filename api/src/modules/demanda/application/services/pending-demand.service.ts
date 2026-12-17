@@ -1,4 +1,4 @@
-﻿import { Injectable, NotFoundException } from '@nestjs/common';
+﻿import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 import { StatusDemandaOrmEntity } from '../../../status-demanda/infraestructure/orm/status-demanda-orm-entity';
@@ -162,7 +162,15 @@ export class PendingDemandService {
     return dtos;
   }
 
-  async completeDemand(id: number): Promise<PendingDemandDto | null> {
+  async completeDemand(id: number, coren: string): Promise<PendingDemandDto | null> {
+    const normalizedCoren = coren?.trim().toUpperCase();
+
+    if (!normalizedCoren || (normalizedCoren.match(/\d/g) || []).length < 4) {
+      throw new BadRequestException(
+        'O COREN do profissional é obrigatório para confirmar o atendimento.',
+      );
+    }
+
     const demanda = await this.demandaRepository.findOne({
       where: { id },
       relations: {
@@ -181,6 +189,7 @@ export class PendingDemandService {
     demanda.statusDemandaId = completedStatus.id;
     demanda.statusDemanda = completedStatus;
     demanda.dataHoraAtendimento = new Date();
+    demanda.corenAtendimento = normalizedCoren;
 
     const saved = await this.demandaRepository.save(demanda);
 
@@ -244,6 +253,8 @@ export class PendingDemandService {
       type,
       status,
       requestedAt: demanda.dataHoraSolicitacao,
+      attendedAt: demanda.dataHoraAtendimento ?? null,
+      attendedByCoren: demanda.corenAtendimento ?? null,
       priority: this.resolvePriority(type),
       observation: demanda.observacao ?? null,
     };

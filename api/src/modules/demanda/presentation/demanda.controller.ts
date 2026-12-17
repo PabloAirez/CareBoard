@@ -1,5 +1,6 @@
 ﻿import { Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { PendingDemandService } from '../application/services/pending-demand.service';
+import { CompleteDemandDto } from './dto/complete-demand.dto';
 import { CreatePatientDemandDto } from './dto/create-patient-demand.dto';
 import { PendingDemandGateway } from './realtime/pending-demand.gateway';
 
@@ -26,8 +27,11 @@ export class DemandaController {
   }
 
   @Patch(':id/complete')
-  async complete(@Param('id', ParseIntPipe) id: number) {
-    const demand = await this.pendingDemandService.completeDemand(id);
+  async complete(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CompleteDemandDto,
+  ) {
+    const demand = await this.pendingDemandService.completeDemand(id, dto.coren);
 
     if (!demand) {
       throw new NotFoundException('Demanda nao encontrada.');

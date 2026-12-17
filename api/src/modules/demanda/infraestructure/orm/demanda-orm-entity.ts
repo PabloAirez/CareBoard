@@ -35,6 +35,9 @@ export class DemandaOrmEntity {
   @Column({ name: 'atendido_por_usuario_id', type: 'int', nullable: true })
   atendidoPorUsuarioId?: number | null;
 
+  @Column({ name: 'coren_atendimento', type: 'varchar', length: 50, nullable: true })
+  corenAtendimento?: string | null;
+
   @Column({ type: 'text', nullable: true })
   observacao?: string | null;
 

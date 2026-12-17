@@ -4,10 +4,9 @@ import Vital from './Vital';
 
 interface BedCardProps {
   bed: Bed;
-  onCreateDemand?: (admissionId: number, type: string) => void;
 }
 
-export function BedCard({ bed, onCreateDemand }: BedCardProps) {
+export function BedCard({ bed }: BedCardProps) {
   const isOccupied = bed.status === 'Ocupado';
   const admissionDate = bed.admissionDate
     ? new Date(bed.admissionDate)
@@ -102,14 +101,8 @@ export function BedCard({ bed, onCreateDemand }: BedCardProps) {
     }
   };
 
-  const createDemand = (type: string) => {
-    if (!bed.admissionId || !onCreateDemand) return;
-    onCreateDemand(bed.admissionId, type);
-  };
-
   const status = getStatusMeta(bed.status);
   const borderColor = getStayBorderColor(admissionDate) ?? status.border;
-  const canCreateDemand = isOccupied && Boolean(bed.admissionId) && onCreateDemand;
   const obsDateFormatted = isOccupied && bed.vitals ? formatObsDate(bed.vitals.dataHora) : null;
   const mostAlteredText = mewsBreakdown?.mostAltered && mewsBreakdown.mostAltered.length > 0
     ? mewsBreakdown.mostAltered.map((a) => `${a.name} (+${a.points})`).slice(0, 2).join(', ')
@@ -190,21 +183,6 @@ export function BedCard({ bed, onCreateDemand }: BedCardProps) {
       ) : (
         <div className="mt-auto rounded bg-white/70 px-2 py-2 text-center text-[10px] font-black text-primary-dark/45 ring-1 ring-primary-light/70">
           Leito sem paciente
-        </div>
-      )}
-
-      {canCreateDemand && (
-        <div className="mt-1 grid grid-cols-3 gap-1">
-          {['Assistência', 'Medicação', 'Emergência'].map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => createDemand(type)}
-              className="rounded bg-primary px-1 py-1 text-[8px] font-black text-white"
-            >
-              {type.slice(0, 3).toUpperCase()}
-            </button>
-          ))}
         </div>
       )}
     </article>

@@ -1,0 +1,196 @@
+erDiagram
+    %% ==========================================
+    %% 1. ESTRUTURA HOSPITALAR E ACESSOS
+    %% ==========================================
+    hospital {
+        int id PK
+        varchar nome "varchar(255), NOT NULL"
+        varchar cnpj UK "varchar(18), NOT NULL"
+        text endereco "NULL"
+    }
+
+    unidade {
+        int id PK
+        varchar nome "varchar(255), NOT NULL"
+        int hospital_id FK "NOT NULL, ON DELETE CASCADE"
+        varchar id_sistema_externo "varchar(100), NULL"
+    }
+
+    leito {
+        int id PK
+        varchar numero "varchar(50), NOT NULL"
+        int unidade_id FK "NOT NULL, IDX, ON DELETE CASCADE"
+        int status_leito_id FK "NOT NULL"
+        varchar id_sistema_externo "varchar(100), NULL"
+    }
+
+    usuario {
+        int id PK
+        varchar nome "varchar(255), NOT NULL"
+        varchar senha "varchar(255), NOT NULL, DEFAULT '123456'"
+        int tipo_usuario_id FK "NOT NULL"
+        int hospital_id FK "NOT NULL, ON DELETE CASCADE"
+    }
+
+    %% ==========================================
+    %% 2. PACIENTES, INTERNAÇÕES E SINAIS VITAIS
+    %% ==========================================
+    paciente {
+        int id PK
+        varchar nome "varchar(255), NOT NULL"
+        date data_nascimento "NULL"
+        char sexo "char(1), NULL"
+        boolean tem_doenca_contagiosa "NOT NULL, DEFAULT false"
+        varchar id_sistema_externo "varchar(100), NULL"
+    }
+
+    internacao {
+        int id PK
+        int paciente_id FK "NOT NULL, IDX"
+        int leito_id FK "NOT NULL, IDX"
+        timestamp data_entrada "NOT NULL"
+        timestamp data_saida "NULL"
+        int status_internacao_id FK "NOT NULL"
+        varchar id_sistema_externo "varchar(100), NULL"
+    }
+
+    sinais_vitais {
+        int id PK
+        int paciente_id FK "NOT NULL, IDX, ON DELETE CASCADE"
+        timestamp data_hora "NOT NULL"
+        decimal oximetria "decimal(4,1), NULL"
+        boolean usa_suporte_oxigenio "NULL"
+        decimal temperatura "decimal(4,1), NULL"
+        int frequencia_cardiaca "NULL"
+        int frequencia_respiratoria "NULL"
+        int pressao_sistolica "NULL"
+        int pressao_diastolica "NULL"
+        varchar nivel_consciencia "varchar(100), NULL"
+        int mews_score "NULL"
+        varchar id_sistema_externo "varchar(100), NULL"
+    }
+
+    %% ==========================================
+    %% 3. OPERAÇÃO ASSISTENCIAL E HOTELARIA
+    %% ==========================================
+    demanda {
+        int id PK
+        int internacao_id FK "NOT NULL, IDX, ON DELETE CASCADE"
+        int tipo_demanda_id FK "NOT NULL"
+        int status_demanda_id FK "NOT NULL"
+        timestamp data_hora_solicitacao "NOT NULL"
+        timestamp data_hora_atendimento "NULL"
+        int atendido_por_usuario_id FK "NULL"
+        varchar coren_atendimento "varchar(50), NULL"
+        text observacao "NULL"
+        varchar id_sistema_externo "varchar(100), NULL"
+    }
+
+    alerta {
+        int id PK
+        int internacao_id FK "NOT NULL, IDX, ON DELETE CASCADE"
+        int tipo_alerta_id FK "NOT NULL"
+        text mensagem "NOT NULL"
+        timestamp data_hora "NOT NULL"
+        boolean visto "NOT NULL, DEFAULT false"
+        int visto_por_usuario_id FK "NULL"
+        timestamp data_hora_visto "NULL"
+    }
+
+    higienizacao {
+        int id PK
+        int leito_id FK "NOT NULL, IDX, ON DELETE CASCADE"
+        int status_higienizacao_id FK "NOT NULL"
+        timestamp data_inicio "NOT NULL"
+        timestamp data_fim "NULL"
+        int realizado_por_usuario_id FK "NULL"
+    }
+
+    %% ==========================================
+    %% 4. INTEGRAÇÕES EXTERNAS
+    %% ==========================================
+    integracao_banco {
+        int id PK
+        int hospital_id FK "NOT NULL, ON DELETE CASCADE"
+        int sistema_externo_id FK "NOT NULL"
+        text host "NOT NULL"
+        int porta "NOT NULL"
+        text nome_banco "NOT NULL"
+        text usuario "NOT NULL"
+        text senha_criptografada "NOT NULL, AES-256-GCM"
+        text iv_criptografia "NOT NULL"
+        text auth_tag "NOT NULL"
+    }
+
+    %% ==========================================
+    %% 5. TABELAS AUXILIARES / DOMÍNIO
+    %% ==========================================
+    status_leito {
+        int id PK
+        varchar descricao "varchar(100), NOT NULL"
+    }
+
+    status_internacao {
+        int id PK
+        varchar descricao "varchar(100), NOT NULL"
+    }
+
+    tipo_demanda {
+        int id PK
+        varchar descricao "varchar(100), NOT NULL"
+    }
+
+    status_demanda {
+        int id PK
+        varchar descricao "varchar(100), NOT NULL"
+    }
+
+    tipo_alerta {
+        int id PK
+        varchar descricao "varchar(100), NOT NULL"
+    }
+
+    status_higienizacao {
+        int id PK
+        varchar descricao "varchar(100), NOT NULL"
+    }
+
+    tipo_usuario {
+        int id PK
+        varchar descricao "varchar(100), NOT NULL"
+    }
+
+    sistema_externo {
+        int id PK
+        varchar nome "varchar(150), NOT NULL"
+    }
+
+    %% ==========================================
+    %% RELACIONAMENTOS (21 FOREIGN KEYS)
+    %% ==========================================
+    hospital ||--o{ unidade : "possui (CASCADE)"
+    hospital ||--o{ usuario : "possui (CASCADE)"
+    hospital ||--o{ integracao_banco : "configura (CASCADE)"
+    sistema_externo ||--o{ integracao_banco : "origina"
+    tipo_usuario ||--o{ usuario : "classifica"
+
+    unidade ||--o{ leito : "contém (CASCADE)"
+    status_leito ||--o{ leito : "define status"
+
+    paciente ||--o{ internacao : "realiza"
+    leito ||--o{ internacao : "ocupa"
+    status_internacao ||--o{ internacao : "define status"
+    paciente ||--o{ sinais_vitais : "registra (CASCADE)"
+
+    internacao ||--o{ demanda : "gera (CASCADE)"
+    tipo_demanda ||--o{ demanda : "classifica"
+    status_demanda ||--o{ demanda : "define status"
+    usuario |o..o{ demanda : "atende (opcional)"
+
+    internacao ||--o{ alerta : "gera (CASCADE)"
+    tipo_alerta ||--o{ alerta : "classifica"
+    usuario |o..o{ alerta : "visualiza (opcional)"
+
+    leito ||--o{ higienizacao : "recebe (CASCADE)"
+    status_higienizacao ||--o{ higienizacao : "define status"
+    usuario |o..o{ higienizacao : "realiza (opcional)"

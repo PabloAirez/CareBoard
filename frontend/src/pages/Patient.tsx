@@ -1,11 +1,14 @@
 ﻿import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { ActiveDemandList } from '../components/patient/ActiveDemandList';
+import { CompleteDemandModal } from '../components/patient/CompleteDemandModal';
 import { NeedCard } from '../components/patient/NeedCard';
 import { PatientHeader } from '../components/patient/PatientHeader';
 import { patientNeeds } from '../components/patient/Needs';
 import { useAuth } from '../contexts/AuthContext';
 import { usePatientDemands } from '../hooks/usePatientDemands';
+import type { Call } from '../types/Dashboard';
 
 const DEMAND_COOLDOWN_MS = 3 * 60 * 1000;
 const getCooldownStorageKey = (admissionId?: number | null, bedId?: number | null) =>
@@ -23,6 +26,7 @@ export default function Patient() {
   const { user } = useAuth();
   const [now, setNow] = useState(() => new Date());
   const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [demandToComplete, setDemandToComplete] = useState<Call | null>(null);
   const { demands, createDemand, completeDemand } = usePatientDemands(
     user?.admissionId ?? undefined,
     user?.bedId ?? undefined,
@@ -65,8 +69,12 @@ export default function Patient() {
     setCooldownUntil(nextCooldownUntil);
   };
 
-  const handleCompleteDemand = async (demandId: string) => {
-    await completeDemand(demandId);
+  const handleCompleteDemand = async (demandId: string, coren: string) => {
+    const result = await completeDemand(demandId, coren);
+    if (result.ok) {
+      toast.success('Atendimento confirmado com sucesso!');
+    }
+    return result;
   };
 
   return (
@@ -78,7 +86,15 @@ export default function Patient() {
           now={now}
         />
 
-        <ActiveDemandList demands={demands} onComplete={(demandId) => void handleCompleteDemand(demandId)} />
+        <ActiveDemandList demands={demands} onComplete={(demand) => setDemandToComplete(demand)} />
+
+        {demandToComplete && (
+          <CompleteDemandModal
+            demand={demandToComplete}
+            onClose={() => setDemandToComplete(null)}
+            onConfirm={handleCompleteDemand}
+          />
+        )}
 
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {patientNeeds.map((need) => {

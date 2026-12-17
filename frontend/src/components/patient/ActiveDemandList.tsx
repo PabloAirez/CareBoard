@@ -3,7 +3,7 @@ import type { Call } from '../../types/Dashboard';
 
 interface ActiveDemandListProps {
   demands: Call[];
-  onComplete: (demandId: string) => void;
+  onComplete: (demand: Call) => void;
 }
 
 const getElapsedTime = (time: Date) => {
@@ -32,6 +32,11 @@ export function ActiveDemandList({ demands, onComplete }: ActiveDemandListProps)
         >
           <div className="min-w-0">
             <p className="truncate text-base font-black text-primary-dark">{demand.type}</p>
+            {demand.observation && (
+              <p className="mt-0.5 text-xs font-semibold text-primary-dark/75">
+                {demand.observation}
+              </p>
+            )}
             <p className="mt-0.5 flex items-center gap-1 text-xs font-bold text-primary-dark/55">
               <Clock3 size={13} />
               {getElapsedTime(demand.time)}
@@ -39,7 +44,7 @@ export function ActiveDemandList({ demands, onComplete }: ActiveDemandListProps)
           </div>
           <button
             type="button"
-            onClick={() => onComplete(demand.id)}
+            onClick={() => onComplete(demand)}
             className="shrink-0 rounded-md bg-secondary px-3 py-2 text-xs font-black text-white transition active:scale-[0.98]"
           >
             Atendida

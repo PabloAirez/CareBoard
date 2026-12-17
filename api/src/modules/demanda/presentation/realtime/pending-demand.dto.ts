@@ -9,6 +9,8 @@
   type: string;
   status: string;
   requestedAt: Date;
+  attendedAt?: Date | null;
+  attendedByCoren?: string | null;
   priority: 'Normal' | 'Emergência';
   observation?: string | null;
 }
