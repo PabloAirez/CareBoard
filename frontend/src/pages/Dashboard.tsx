@@ -213,16 +213,6 @@ export default function Dashboard() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [pageCount]);
 
-  const createDemand = async (admissionId: number, type: string) => {
-    await fetch(`${API_URL}/api/demands`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ admissionId, type }),
-    });
-  };
-
   return (
     <div className="h-screen overflow-hidden bg-primary-light/40 text-primary-dark">
       <div className="flex h-screen flex-col overflow-hidden lg:flex-row">
@@ -251,7 +241,7 @@ export default function Dashboard() {
 
             <div className="grid grid-cols-[repeat(auto-fit,minmax(118px,1fr))] gap-1.5">
               {visibleBeds.map((bed) => (
-                <BedCard key={bed.id} bed={bed} onCreateDemand={createDemand} />
+                <BedCard key={bed.id} bed={bed} />
               ))}
             </div>
           </section>

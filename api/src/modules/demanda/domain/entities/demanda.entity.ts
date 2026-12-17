@@ -7,5 +7,6 @@ export class Demanda {
     public dataHoraSolicitacao: Date,
     public dataHoraAtendimento: Date | null,
     public atendidoPorUsuarioId: number | null,
+    public corenAtendimento: string | null = null,
   ) {}
 }

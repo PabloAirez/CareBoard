@@ -13,6 +13,7 @@ interface PendingDemand {
   type: string;
   priority: CallPriority;
   requestedAt: string;
+  observation?: string | null;
 }
 
 const toCall = (demand: PendingDemand): Call => ({
@@ -22,6 +23,7 @@ const toCall = (demand: PendingDemand): Call => ({
   type: demand.type,
   priority: demand.priority,
   time: new Date(demand.requestedAt),
+  observation: demand.observation ?? null,
 });
 
 export function usePatientDemands(admissionId?: number, bedId?: number, bedNumber?: string) {
@@ -80,12 +82,32 @@ export function usePatientDemands(admissionId?: number, bedId?: number, bedNumbe
     return response.ok;
   }, [activeDemands, admissionId, bedId, bedNumber]);
 
-  const completeDemand = useCallback(async (demandId: string) => {
+  const completeDemand = useCallback(async (demandId: string, coren: string) => {
     const response = await fetch(`${API_URL}/api/demands/${demandId}/complete`, {
       method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ coren: coren.trim() }),
     });
 
-    return response.ok;
+    if (!response.ok) {
+      let error = 'Não foi possível confirmar o atendimento da demanda.';
+      try {
+        const data = await response.json();
+        if (Array.isArray(data?.message) && data.message.length > 0) {
+          error = String(data.message[0]);
+        } else if (typeof data?.message === 'string' && data.message.trim()) {
+          error = data.message;
+        }
+      } catch {
+        // fallback message
+      }
+
+      return { ok: false as const, error };
+    }
+
+    return { ok: true as const };
   }, []);
 
   return {
